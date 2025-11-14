@@ -1,42 +1,43 @@
 import React from 'react';
-import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { Image, ImageSourcePropType, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 
 interface ChatItemProps {
-  id: string;
+  id?: string;
   name: string;
   message: string;
   time: string;
-  avatar: string;
+  avatar: ImageSourcePropType;
   unread: number;
   onPress?: () => void;
+  showTick?: boolean;
 }
 
-const ChatItem: React.FC<ChatItemProps> = ({
-  name,
-  message,
-  time,
-  avatar,
-  unread,
-  onPress,
-}) => {
+const AVATAR_SIZE = 56;
+const tickIcon = require('../assets/images/ticks.png');
+
+const ChatItem: React.FC<ChatItemProps> = ({ name, message, time, avatar, unread, onPress, showTick }) => {
   return (
-    <TouchableOpacity style={styles.chatItem} onPress={onPress} activeOpacity={0.7}>
-      <View style={styles.avatar}>
-        <Text style={styles.avatarText}>{avatar}</Text>
+    <TouchableOpacity style={styles.chatItem} onPress={onPress} activeOpacity={0.8}>
+      <View style={styles.avatarWrap}>
+        <Image source={avatar} style={styles.avatar} resizeMode="cover" />
       </View>
+
       <View style={styles.chatContent}>
         <Text style={styles.chatName}>{name}</Text>
         <Text style={styles.chatMessage} numberOfLines={1}>
           {message}
         </Text>
       </View>
+
       <View style={styles.chatRight}>
         <Text style={styles.chatTime}>{time}</Text>
-        {unread > 0 && (
+        {showTick ? (
+          <Image source={tickIcon} style={styles.tickIcon} resizeMode="contain" />
+        ) : unread > 0 ? (
           <View style={styles.badge}>
             <Text style={styles.badgeText}>{unread}</Text>
           </View>
-        )}
+        ) : null}
       </View>
     </TouchableOpacity>
   );
@@ -49,19 +50,24 @@ const styles = StyleSheet.create({
     paddingVertical: 12,
     alignItems: 'center',
     borderBottomWidth: 1,
-    borderBottomColor: '#f0f0f0',
+    borderBottomColor: '#f6f4f3',
+    backgroundColor: '#fff',
+  },
+  avatarWrap: {
+    width: AVATAR_SIZE,
+    height: AVATAR_SIZE,
+    borderRadius: AVATAR_SIZE / 2,
+    overflow: 'hidden',
+    marginRight: 12,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 6 },
+    shadowOpacity: 0.08,
+    shadowRadius: 10,
+    elevation: 2,
   },
   avatar: {
-    width: 50,
-    height: 50,
-    borderRadius: 25,
-    backgroundColor: '#E0E0E0',
-    justifyContent: 'center',
-    alignItems: 'center',
-    marginRight: 12,
-  },
-  avatarText: {
-    fontSize: 24,
+    width: '100%',
+    height: '100%',
   },
   chatContent: {
     flex: 1,
@@ -69,11 +75,11 @@ const styles = StyleSheet.create({
   chatName: {
     fontSize: 16,
     fontWeight: '600',
-    color: '#333',
+    color: '#222',
   },
   chatMessage: {
     fontSize: 13,
-    color: '#999',
+    color: '#888',
     marginTop: 4,
   },
   chatRight: {
@@ -83,19 +89,26 @@ const styles = StyleSheet.create({
     fontSize: 12,
     color: '#999',
   },
+  tickIcon: {
+    width: 16,
+    height: 16,
+    marginTop: 6,
+    tintColor: '#FF6B35',
+  },
   badge: {
-    width: 24,
-    height: 24,
-    borderRadius: 12,
+    minWidth: 22,
+    height: 22,
+    borderRadius: 11,
     backgroundColor: '#FF6B35',
     justifyContent: 'center',
     alignItems: 'center',
-    marginTop: 4,
+    paddingHorizontal: 6,
+    marginTop: 6,
   },
   badgeText: {
     color: '#fff',
     fontSize: 12,
-    fontWeight: 'bold',
+    fontWeight: '700',
   },
 });
 
